@@ -440,25 +440,27 @@ blocks = sorted(fdir.glob('*/furniture.html')) + ([fdir / 'furniture.html'] if (
 html = html.replace('<!--__FURNITURE__-->', '\n'.join(b.read_text() for b in blocks))
 # product list (top-right drop-down): every furnished piece that has a shop link, grouped by room
 import json as _json, html as _html
-ROOM_NAMES = {'.': 'Dormitor (camera 2)', 'living': 'Living (camera 1)', 'bedroom3': 'Dormitor (camera 3)', 'bedroom4': 'Dormitor (camera 4)', 'balconies': 'Balcoane', 'extras': 'Hol și oficiu', 'bedroom3-extras': 'Dormitor (camera 3): gaming și decor', 'decor': 'Decor', 'bath6': 'Baie (camera 6)'}
+ROOM_NAMES = {'.': 'Bedroom (room 2)', 'living': 'Living room (room 1)', 'bedroom3': 'Bedroom (room 3)', 'bedroom4': 'Bedroom (room 4)', 'balconies': 'Balconies', 'extras': 'Hallway and pantry', 'bedroom3-extras': 'Bedroom (room 3): gaming and decor', 'decor': 'Decor', 'bath6': 'Bathroom (room 6)'}
+# the page is in English: shop names (IKEA Romania, Dedeman, eMAG) are translated through products_en.json
+EN = _json.loads(Path(__file__).with_name('products_en.json').read_text())
 plist, total, pmeta = '', 0, {}
 for jf in sorted(fdir.glob('furniture.json')) + sorted(fdir.glob('*/furniture.json')):
     key = '.' if jf.parent == fdir else jf.parent.name
     seen = {}
     for p in _json.loads(jf.read_text()).get('pieces', []):
         if p.get('url'):
-            e = seen.setdefault(p['url'], [p['product'], 0, [], p.get('price_lei')]); e[1] += 1; e[2].append(p['id'])
-            pmeta[('furniture' if key == '.' else 'furniture-' + key) + '/' + p['id']] = {'name': p['product'], 'price': p.get('price_lei'), 'url': p['url']}
+            e = seen.setdefault(p['url'], [EN.get(p['product'], p['product']), 0, [], p.get('price_lei')]); e[1] += 1; e[2].append(p['id'])
+            pmeta[('furniture' if key == '.' else 'furniture-' + key) + '/' + p['id']] = {'name': EN.get(p['product'], p['product']), 'price': p.get('price_lei'), 'url': p['url']}
     if not seen: continue
     plist += f'<h4>{ROOM_NAMES.get(key, key)}</h4>'
     for url, (name, n, ids, price) in seen.items():
         total += n
-        plist += f'<a href="{_html.escape(url)}" data-g="{'furniture' if key == '.' else 'furniture-' + key}" data-ids="{_html.escape(','.join(ids))}" target="_blank" rel="noopener">{_html.escape(name)}{f" <small>×{n}</small>" if n > 1 else ""}{f" <small>· {price:g} lei</small>" if price else ""}</a>'
+        plist += f'<a href="{_html.escape(url)}" data-g="{'furniture' if key == '.' else 'furniture-' + key}" data-ids="{_html.escape(','.join(ids))}" target="_blank" rel="noopener">{_html.escape(name)}{f" <small>×{n}</small>" if n > 1 else ""}{f" <small>· {price:g} RON</small>" if price else ""}</a>'
 # photo gallery: pictures taken from the room corners by 3d/gallery.mjs (re-run it after the furniture changes)
 gal = Path(__file__).with_name('gallery') / 'index.json'
 ghtml = ''
 if gal.exists():
-    GNAMES = {1: 'Living', 2: 'Dormitor 2', 3: 'Dormitor 3', 4: 'Dormitor 4', 5: 'Bucătărie', 6: 'Baie mare', 7: 'Baie mică', 11: 'Hol', 13: 'Balcon mic', 14: 'Balcon lung'}
+    GNAMES = {1: 'Living room', 2: 'Bedroom 2', 3: 'Bedroom 3', 4: 'Bedroom 4', 5: 'Kitchen', 6: 'Large bathroom', 7: 'Small bathroom', 11: 'Hallway', 13: 'Small balcony', 14: 'Long balcony'}
     last = None
     for e in _json.loads(gal.read_text()):
         if e['room'] != last: ghtml += f'<h4>{GNAMES.get(e["room"], e["room"])}</h4>'; last = e['room']
@@ -466,7 +468,7 @@ if gal.exists():
     ghtml = f'<div id="gal">{ghtml}</div>'
 html = html.replace('<!--__GALLERY__-->', ghtml)
 html = html.replace('/*__PMETA__*/', 'const PMETA = ' + _json.dumps(pmeta, ensure_ascii=False) + ';')
-html = html.replace('<!--__PRODUCTS__-->', f'<div id="prodwrap"><button id="daynight" title="Zi: lumina vine de afară, lustrele sunt stinse. Noapte: lustrele aprinse.">☀️ Zi</button><details id="prod"><summary>Produse ({total})</summary>{plist}</details></div>' if total else '')
+html = html.replace('<!--__PRODUCTS__-->', f'<div id="prodwrap"><button id="daynight" title="Day: daylight comes in from outside, ceiling lights off. Night: ceiling lights on.">☀️ Day</button><details id="prod"><summary>Products ({total})</summary>{plist}</details></div>' if total else '')
 print('furniture blocks:', [str(b.relative_to(fdir)) for b in blocks])
 OUT.write_text(html)
 print('wrote', OUT, f'{OUT.stat().st_size // 1024} KB')

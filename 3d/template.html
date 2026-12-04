@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="ro">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Apartament 3D</title>
+<title>Apartment in 3D</title>
 <style>
   :root { --bg: #eef1f4; --fg: #1d2430; --panel: rgba(255,255,255,.88); --line: #c9d0d8; }
   @media (prefers-color-scheme: dark) { :root { --bg: #15191f; --fg: #e6e9ee; --panel: rgba(28,33,41,.88); --line: #3a4250; } }
@@ -44,12 +44,12 @@
 <!--__PRODUCTS__-->
 <div id="ptip"></div>
 <!--__GALLERY__-->
-<div id="lightbox"><img alt=""><button>Du-mă acolo în 3D</button></div>
+<div id="lightbox"><img alt=""><button>Take me there in 3D</button></div>
 <div id="ui">
-  <b>Apartament 3D</b>
-  <label>Tăietură pereți <input id="cut" type="range" min="0.3" max="2.7" step="0.05" value="2.7"> <span id="cutv">2.70 m</span></label>
-  <button id="walk">Plimbare (WASD)</button> <button id="top">Vedere de sus</button>
-  <div id="hint">Mută: drag · rotește în jurul centrului: ⌘ + drag · zoom: rotiță<br>Shift pe o piesă: nume și preț · Shift + click: pagina produsului<br>Plimbare: W A S D · E deschide / închide ușa · Esc iese</div>
+  <b>Apartment in 3D</b>
+  <label>Wall cut <input id="cut" type="range" min="0.3" max="2.7" step="0.05" value="2.7"> <span id="cutv">2.70 m</span></label>
+  <button id="walk">Walk (WASD)</button> <button id="top">Top view</button>
+  <div id="hint">Move: drag · orbit around the centre: ⌘ + drag · zoom: scroll wheel<br>Shift over a piece: name and price · Shift + click: product page<br>Walk: W A S D · E opens / closes the door · Esc exits</div>
 </div>
 <script>const DATA=/*__DATA__*/null;</script>
 <script type="importmap">
@@ -569,7 +569,7 @@ function setDay(day) {
   scene.background.copy(day ? skyDay : skyNight);
   ground.material.color.copy(scene.background).multiplyScalar(0.93);
   lampFocus = null; markShadowsDirty();
-  const btn = document.getElementById('daynight'); if (btn) btn.textContent = day ? '☀️ Zi' : '🌙 Noapte';
+  const btn = document.getElementById('daynight'); if (btn) btn.textContent = day ? '☀️ Day' : '🌙 Night';
   window.__day = day;
 }
 { const btn = document.getElementById('daynight'); if (btn) btn.onclick = () => setDay(!window.__day); }
@@ -670,7 +670,7 @@ renderer.setAnimationLoop(() => {
       if (!p) return hide();
       if (!hot || hot.id !== p.id || hot.g !== p.g) { hot = p; show({ dataset: { g: p.g, ids: p.id } }); }
       const site = new URL(p.m.url).hostname.replace(/^www\./, '');
-      tip.innerHTML = `<b>${p.m.name}</b><br>${p.m.price ? p.m.price + ' lei · ' : ''}${site}<br><small>click (cu Shift apăsat) deschide pagina produsului</small>`;
+      tip.innerHTML = `<b>${p.m.name}</b><br>${p.m.price ? p.m.price + ' RON · ' : ''}${site}<br><small>click (holding Shift) opens the product page</small>`;
       tip.style.display = 'block';
       tip.style.left = Math.min(e.clientX + 16, innerWidth - tip.offsetWidth - 8) + 'px'; tip.style.top = (e.clientY + 18) + 'px';
     });
