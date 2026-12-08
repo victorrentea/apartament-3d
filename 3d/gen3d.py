@@ -461,6 +461,8 @@ gal = Path(__file__).with_name('gallery') / 'index.json'
 ghtml = ''
 if gal.exists():
     GNAMES = {1: 'Living room', 2: 'Bedroom 2', 3: 'Bedroom 3', 4: 'Bedroom 4', 5: 'Kitchen', 6: 'Large bathroom', 7: 'Small bathroom', 11: 'Hallway', 13: 'Small balcony', 14: 'Long balcony'}
+    # the starting point: the cadastral survey Mihai sent, with the address, the cadastral ids and the signatures blanked out; kept in 3d/start/ because gallery.mjs empties 3d/gallery/
+    ghtml += '<h4>Starting point</h4><img loading="lazy" class="doc" src="start/t_releveu.jpg" data-full="start/releveu.jpg" alt="Cadastral survey">'
     last = None
     for e in _json.loads(gal.read_text()):
         if e['room'] != last: ghtml += f'<h4>{GNAMES.get(e["room"], e["room"])}</h4>'; last = e['room']
@@ -468,7 +470,7 @@ if gal.exists():
     ghtml = f'<div id="gal">{ghtml}</div>'
 html = html.replace('<!--__GALLERY__-->', ghtml)
 html = html.replace('/*__PMETA__*/', 'const PMETA = ' + _json.dumps(pmeta, ensure_ascii=False) + ';')
-html = html.replace('<!--__PRODUCTS__-->', f'<div id="prodwrap"><button id="daynight" title="Day: daylight comes in from outside, ceiling lights off. Night: ceiling lights on.">☀️ Day</button><details id="prod"><summary>Products ({total})</summary>{plist}</details></div>' if total else '')
+html = html.replace('<!--__PRODUCTS__-->', f'<div id="prodwrap"><a id="photoreal" href="https://pripoae.github.io/apartament-3d/renders_photoreal/" target="_blank" rel="noopener" title="Mihai built photorealistic renders on top of this 3D model">📸 Photoreal renders ↗</a><button id="daynight" title="Day: daylight comes in from outside, ceiling lights off. Night: ceiling lights on.">☀️ Day</button><details id="prod"><summary>Products ({total})</summary>{plist}</details></div>' if total else '')
 print('furniture blocks:', [str(b.relative_to(fdir)) for b in blocks])
 OUT.write_text(html)
 print('wrote', OUT, f'{OUT.stat().st_size // 1024} KB')

@@ -18,6 +18,13 @@
   #lightbox { position: fixed; inset: 0; z-index: 20; background: rgba(0,0,0,.82); display: none; align-items: center; justify-content: center; cursor: zoom-out; }
   #lightbox img { max-width: 94vw; max-height: 90vh; border-radius: 8px; box-shadow: 0 10px 40px rgba(0,0,0,.6); }
   #lightbox button { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); font: 14px system-ui, sans-serif; padding: 8px 16px; border-radius: 8px; border: 0; cursor: pointer; }
+  #gal img.doc { aspect-ratio: auto; object-fit: contain; background: #fff; }
+  #lightbox .nav { position: fixed; top: 50%; transform: translateY(-50%); left: auto; bottom: auto; width: 48px; height: 64px; padding: 0; font: 34px/1 system-ui, sans-serif; background: rgba(255,255,255,.14); color: #fff; }
+  #lightbox .nav:hover { background: rgba(255,255,255,.3); }
+  #lightbox .prev { left: 14px; } #lightbox .next { right: 14px; }
+  #lightbox .count { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); color: #fff; opacity: .8; font: 13px system-ui, sans-serif; }
+  #photoreal { background: var(--panel); color: inherit; border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; white-space: nowrap; text-decoration: none; }
+  #photoreal:hover { border-color: #ffb020; }
   #daynight { font: inherit; background: var(--panel); color: inherit; border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; white-space: nowrap; cursor: pointer; }
   #pinfo { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; white-space: nowrap; cursor: pointer; user-select: none; }
   #ptip { position: fixed; display: none; pointer-events: none; z-index: 9; background: rgba(20,22,26,.92); color: #fff; padding: 7px 10px; border-radius: 8px; font: 13px/1.4 system-ui, sans-serif; white-space: nowrap; }
@@ -44,7 +51,7 @@
 <!--__PRODUCTS__-->
 <div id="ptip"></div>
 <!--__GALLERY__-->
-<div id="lightbox"><img alt=""><button>Take me there in 3D</button></div>
+<div id="lightbox"><img alt=""><span class="count"></span><button class="nav prev" title="Previous (←)">‹</button><button class="nav next" title="Next (→)">›</button><button class="go">Take me there in 3D</button></div>
 <div id="ui">
   <b>Apartment in 3D</b>
   <label>Wall cut <input id="cut" type="range" min="0.3" max="2.7" step="0.05" value="2.7"> <span id="cutv">2.70 m</span></label>
@@ -719,16 +726,33 @@ function updateMirrors() {
 }
 setInterval(findMirrors, 1500);
 window.__mirrors = mirrors;
-// photo gallery (left): click a thumbnail to open the photo, click the photo to close it; the button jumps to that viewpoint in 3D
+// photo gallery (left): click a thumbnail to open the photo, ‹ › or ← → to move through them, click outside / Esc to close; the button jumps to that viewpoint in 3D
 {
-  const lb = document.getElementById('lightbox'), big = lb.querySelector('img'), go = lb.querySelector('button');
-  let cam = null;
-  for (const im of document.querySelectorAll('#gal img')) im.onclick = () => { big.src = im.dataset.full; cam = im.dataset.cam; lb.style.display = 'flex'; };
+  const lb = document.getElementById('lightbox'), big = lb.querySelector('img'), go = lb.querySelector('.go'), count = lb.querySelector('.count');
+  const ims = [...document.querySelectorAll('#gal img')];
+  let at = -1;
+  const isOpen = () => lb.style.display === 'flex';
+  const show = i => {
+    at = (i + ims.length) % ims.length; const im = ims[at];
+    big.src = im.dataset.full; big.alt = im.alt;
+    go.style.display = im.dataset.cam ? '' : 'none';
+    count.textContent = `${im.alt} · ${at + 1} / ${ims.length}`;
+    lb.style.display = 'flex';
+  };
+  ims.forEach((im, i) => im.onclick = () => show(i));
   lb.onclick = () => { lb.style.display = 'none'; };
-  addEventListener('keydown', e => { if (e.key === 'Escape') lb.style.display = 'none'; });
+  big.onclick = e => { e.stopPropagation(); show(at + 1); };
+  lb.querySelector('.prev').onclick = e => { e.stopPropagation(); show(at - 1); };
+  lb.querySelector('.next').onclick = e => { e.stopPropagation(); show(at + 1); };
+  addEventListener('keydown', e => {
+    if (!isOpen()) return;
+    if (e.key === 'Escape') lb.style.display = 'none';
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); show(at - 1); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); show(at + 1); }
+  });
   go.onclick = e => {
     e.stopPropagation(); lb.style.display = 'none';
-    const v = cam.split(/[;,]/).map(Number);
+    const v = ims[at].dataset.cam.split(/[;,]/).map(Number);
     camera.position.copy(W(v[0], v[1], v[2])); orbit.target.copy(W(v[3], v[4], v[5])); orbit.update();
   };
 }

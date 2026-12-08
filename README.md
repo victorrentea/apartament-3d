@@ -87,7 +87,10 @@ tot ce nu se poate atinge din exterior. Apoi, cameră cu cameră, au venit:
 - uși care se deschid cu E, mers prin casă cu WASD, coliziuni cu pereții și mobila
 - lumină de zi și de noapte cu umbre, lustre în camere, aplice în băi și pe hol
 - covoare, tablouri, TV, oglinzi care chiar reflectă, masă și plante pe balcoane
-- galeria din stânga: poze din colțurile fiecărei camere, făcute headless de `3d/gallery.mjs`
+- galeria din stânga: poze din colțurile fiecărei camere, făcute headless de `3d/gallery.mjs`, precedate de releveul de la care a pornit totul (cu adresa, numerele cadastrale și semnăturile acoperite); ‹ › sau ← → trec de la o poză la alta
+
+Pe baza acestui model 3D, Mihai a făcut randări fotorealiste (Blender Cycles + Gemini image-to-image), în forkul lui:
+https://pripoae.github.io/apartament-3d/renders_photoreal/
 
 ## Ce e aici
 
